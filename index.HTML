@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HigherLevelHz | Creator Copilot</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #12121e;
+  color: #efedf7;
+  font: 15px system-ui, sans-serif;
+}
+main {
+  max-width: 960px;
+  margin: auto;
+  padding: 24px;
+}
+h1 { font-size: 32px; margin: 12px 0; }
+h2 { font-size: 20px; }
+small { color: #aaa5bf; }
+.brand { color: #bca5ff; letter-spacing: 2px; }
+.teal { color: #80d9cb; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 24px 0;
+}
+.metric, .panel {
+  background: #211e30;
+  border: 1px solid #393447;
+  border-radius: 12px;
+  padding: 16px;
+}
+.number { font-size: 28px; color: #c8b3ff; }
+nav, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+button {
+  background: #29253d;
+  color: white;
+  border: 1px solid #51476a;
+  border-radius: 8px;
+  padding: 11px 15px;
+  cursor: pointer;
+  font: inherit;
+}
+button:hover { border-color: #bca5ff; }
+button.active, button.primary {
+  background: #7654c4;
+}
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+.panel { margin: 12px 0; }
+.message {
+  width: 100%;
+  text-align: left;
+  margin: 5px 0;
+}
+.selected {
+  border-color: #bca5ff;
+  background: #392d53;
+}
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #51476a;
+  background: #141320;
+  color: white;
+  font: inherit;
+}
+.line {
+  padding: 15px 0;
+  border-bottom: 1px solid #393447;
+}
+label { display: block; margin: 18px 0; }
+footer {
+  margin-top: 25px;
+  color: #aaa5bf;
+  font-size: 12px;
+}
+@media(max-width:480px) {
+  main { padding: 14px; }
+  .metric { padding: 10px; }
+  .number { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<main>
+<small class="brand">
+  HIGHERLEVELHZ · CREATOR TECHNOLOGY
+</small>
+<h1>Creator Copilot</h1>
+<p class="teal">
+  Your gift. Your voice. Your business, supported.
+</p>
+
+<div class="metrics">
+  <div class="metric">
+    <small>Open inquiries</small>
+    <div class="number" id="open">3</div>
+  </div>
+  <div class="metric">
+    <small>Bookings</small>
+    <div class="number" id="count">0</div>
+  </div>
+  <div class="metric">
+    <small>Booking value</small>
+    <div class="number" id="value">$0</div>
+  </div>
+</div>
+
+<nav id="tabs"></nav>
+<section id="workspace"></section>
+
+<footer>
+  HigherLevelHz | Interactive prototype<br>
+  Human sovereignty · Transparency · Co-creation<br>
+  Fictional clients. Simulated AI.
+  No real payments or messages.
+</footer>
+</main>
+
+<script>
+const clients = [
+  {
+    name: "Amara J.",
+    source: "TikTok · Link in bio",
+    message: "Hi! I love your videos. How much is a natal chart reading?",
+    service: "Natal chart reading",
+    price: 125,
+    reply: "Hi Amara! I'm the creator's AI assistant. A personalized natal chart reading is $125 for 60 minutes. I can help you request an appointment and complete your birth-chart intake.",
+    status: "New"
+  },
+  {
+    name: "Jordan M.",
+    source: "Instagram",
+    message: "Do you offer relationship compatibility readings?",
+    service: "Synastry reading",
+    price: 175,
+    reply: "Hi Jordan! I'm the creator's AI assistant. A synastry reading is $175. I can help you request a session and explain the information needed for both charts.",
+    status: "New"
+  },
+  {
+    name: "Riley S.",
+    source: "Website",
+    message: "Can I schedule a tarot reading next week?",
+    service: "Tarot reading",
+    price: 75,
+    reply: "Hi Riley! I'm the creator's AI assistant. Tarot sessions are $75 for 30 minutes. I can help you submit a booking request.",
+    status: "New"
+  }
+];
+
+let tab = "Inbox";
+let selected = 0;
+let drafts = {};
+let approved = {};
+let bookings = [];
+let permissions = [true, true];
+let notice = "";
+
+const el = id => document.getElementById(id);
+
+const escapeHTML = s => String(s).replace(
+  /[&<>"']/g,
+  c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]
+);
+
+function render() {
+  const total = bookings.reduce(
+    (s,b) => s+b.price, 0
+  );
+
+  el("open").textContent = clients.filter(
+    c => c.status === "New"
+  ).length;
+
+  el("count").textContent = bookings.length;
+  el("value").textContent = "$" + total;
+
+  el("tabs").innerHTML = [
+    "Inbox",
+    "Calendar",
+    "Services",
+    "Agent controls",
+    "Finances"
+  ].map(t => `
+    <button class="${tab===t?'active':''}"
+      onclick="switchTab('${t}')">${t}</button>
+  `).join("");
+
+  const w = el("workspace");
+
+  if (tab === "Inbox") {
+    const c = clients[selected];
+
+    w.innerHTML = `
+      <div class="panel">
+        <h2>Unified inbox</h2>
+        ${clients.map((x,i) => `
+          <button
+            class="message ${i===selected?'selected':''}"
+            onclick="selectClient(${i})">
+            <strong>${x.name}</strong> · ${x.status}<br>
+            <small>${x.source}</small>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="panel">
+        <small>CLIENT MESSAGE</small>
+        <p>${c.message}</p>
+
+        <div class="actions">
+          <button class="primary"
+            onclick="draftReply()"
+            ${!permissions[0] || c.status!=='New'
+              ?'disabled':''}>
+            Generate AI reply
+          </button>
+
+          <button onclick="escalate()"
+            ${c.status!=='New'?'disabled':''}>
+            Human handoff
+          </button>
+        </div>
+
+        ${drafts[selected]!==undefined ? `
+          <small>SIMULATED AI RESPONSE</small>
+
+          <textarea
+            oninput="editReply(this.value)"
+            ${approved[selected]?'readonly':''}
+          >${escapeHTML(drafts[selected])}</textarea>
+
+          <div class="actions">
+            <button onclick="approveReply()"
+              ${approved[selected] ||
+                c.status!=='New'?'disabled':''}>
+              ${approved[selected]
+                ?'Approved':'Approve reply'}
+            </button>
+
+            <button class="primary"
+              onclick="book()"
+              ${!approved[selected] ||
+                c.status!=='New' ||
+                !permissions[1]?'disabled':''}>
+              Create demo booking
+            </button>
+          </div>
+        `:''}
+
+        <p class="teal" role="status">
+          ${escapeHTML(notice)}
+        </p>
+      </div>`;
+  }
+
+  if (tab === "Calendar") {
+    w.innerHTML = `
+      <div class="panel">
+        <h2>Appointment management</h2>
+        <small>
+          Simulated schedule · Creator's local time
+        </small>
+
+        ${bookings.length ? bookings.map((b,i)=>`
+          <div class="line">
+            <strong>${b.service}</strong>
+            <p>
+              ${b.name} · January ${b.day}, 2027 · 10 AM
+            </p>
+            <p class="teal">Demo reservation</p>
+            <button onclick="cancelBooking(${i})">
+              Cancel reservation
+            </button>
+          </div>
+        `).join("") : `
+          <p>No bookings yet. Create one from the inbox.</p>
+        `}
+      </div>`;
+  }
+
+  if (tab === "Services") {
+    w.innerHTML = `
+      <div class="panel">
+        <h2>Reading packages</h2>
+
+        ${clients.map(c=>`
+          <div class="line">
+            <strong>${c.service}</strong>
+            <p class="teal">$${c.price}</p>
+          </div>
+        `).join("")}
+
+        <small>Illustrative services and pricing.</small>
+      </div>`;
+  }
+
+  if (tab === "Agent controls") {
+    w.innerHTML = `
+      <div class="panel">
+        <h2>Creator sovereignty</h2>
+        <p>You decide what your assistant can handle.</p>
+
+        <label>
+          <input type="checkbox"
+            ${permissions[0]?'checked':''}
+            onchange="permissions[0]=this.checked">
+          Draft routine replies
+        </label>
+
+        <label>
+          <input type="checkbox"
+            ${permissions[1]?'checked':''}
+            onchange="permissions[1]=this.checked">
+          Create bookings after approval
+        </label>
+
+        <label>
+          <input type="checkbox" disabled>
+          Send messages without approval
+        </label>
+
+        <label>
+          <input type="checkbox" disabled>
+          Change calendar without approval
+        </label>
+
+        <small>
+          Autonomous sending is locked in this prototype.
+          Sensitive matters remain with the creator.
+        </small>
+      </div>`;
+  }
+
+  if (tab === "Finances") {
+    w.innerHTML = `
+      <div class="panel">
+        <h2>Financial overview</h2>
+
+        <div class="line">
+          Potential booking revenue
+          <h2>$${total}</h2>
+        </div>
+
+        <div class="line">
+          Copilot transaction commission
+          <h2 class="teal">$0</h2>
+        </div>
+
+        <div class="line">
+          Actual payments collected
+          <h2>$0</h2>
+        </div>
+
+        <small>
+          External payment processing fees are not included.
+          No money moves in this demonstration.
+        </small>
+      </div>`;
+  }
+}
+
+function switchTab(t) {
+  tab = t;
+  notice = "";
+  render();
+}
+
+function selectClient(i) {
+  selected = i;
+  notice = "";
+  render();
+}
+
+function draftReply() {
+  if (!permissions[0] ||
+      clients[selected].status !== "New") return;
+
+  drafts[selected] = clients[selected].reply;
+  approved[selected] = false;
+  notice = "Reply prepared for your review.";
+  render();
+}
+
+function editReply(value) {
+  drafts[selected] = value;
+  approved[selected] = false;
+}
+
+function approveReply() {
+  if (clients[selected].status !== "New") return;
+
+  if (!drafts[selected] ||
+      !drafts[selected].trim()) {
+    notice = "Please enter a response first.";
+    render();
+    return;
+  }
+
+  approved[selected] = true;
+  notice = "Reply approved. No real message sent.";
+  render();
+}
+
+function escalate() {
+  if (clients[selected].status !== "New") return;
+
+  clients[selected].status = "Human review";
+  notice = "Inquiry routed to the creator.";
+  render();
+}
+
+function book() {
+  const c = clients[selected];
+
+  if (!permissions[1] ||
+      !approved[selected] ||
+      c.status !== "New") return;
+
+  let day = 4;
+  while (bookings.some(b => b.day === day)) {
+    day++;
+  }
+
+  bookings.push({
+    index: selected,
+    name: c.name,
+    service: c.service,
+    price: c.price,
+    day: day
+  });
+
+  c.status = "Booked";
+  notice = "Demo booking created. Explore Calendar and Finances.";
+  render();
+}
+
+function cancelBooking(i) {
+  const b = bookings[i];
+  if (!b) return;
+
+  clients[b.index].status = "New";
+  delete drafts[b.index];
+  delete approved[b.index];
+  bookings.splice(i,1);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
